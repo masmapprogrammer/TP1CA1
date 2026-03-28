@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contexto Educativo – Escuela Industrial N°2 · Pico Truncado</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0e1a;
+    font-family: 'Inter', sans-serif;
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 28px 20px 10px;
+    background: linear-gradient(180deg, #0d1225 0%, transparent 100%);
+  }
+  header h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #f9a825, #ff6f00, #ef5350);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header p {
+    font-size: 0.78rem;
+    color: #90a4ae;
+    margin-top: 4px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  /* LEGEND BAR */
+  .legend-bar {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    padding: 12px 20px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    color: #b0bec5;
+  }
+  .legend-dot {
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* MAIN LAYOUT */
+  .main-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 16px 40px;
+    gap: 24px;
+  }
+
+  /* ORBITAL DIAGRAM */
+  .orbital-wrap {
+    position: relative;
+    width: min(700px, 96vw);
+    height: min(700px, 96vw);
+  }
+
+  /* SVG connections */
+  .orbital-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Rings */
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px dashed rgba(255,255,255,0.07);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    pointer-events: none;
+  }
+  .ring-inner { width: 46%; height: 46%; }
+  .ring-outer { width: 86%; height: 86%; }
+
+  /* CENTER NODE */
+  .center-node {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #1565c0, #0d47a1 60%, #0a1929);
+    border: 3px solid #42a5f5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    z-index: 10;
+    box-shadow: 0 0 30px rgba(66,165,245,0.5), 0 0 60px rgba(66,165,245,0.15);
+    transition: all 0.3s ease;
+    padding: 8px;
+  }
+  .center-node:hover {
+    box-shadow: 0 0 45px rgba(66,165,245,0.8), 0 0 90px rgba(66,165,245,0.3);
+    transform: translate(-50%,-50%) scale(1.07);
+  }
+  .center-node .icon { font-size: 1.8rem; line-height: 1; }
+  .center-node .label {
+    font-size: 0.58rem;
+    font-weight: 700;
+    margin-top: 3px;
+    line-height: 1.3;
+    color: #e3f2fd;
+    letter-spacing: 0.3px;
+  }
+
+  /* ORBIT NODES */
+  .node {
+    position: absolute;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    z-index: 5;
+    transition: all 0.3s ease;
+    transform: translate(-50%,-50%);
+    padding: 6px;
+  }
+  .node:hover { transform: translate(-50%,-50%) scale(1.18); z-index: 20; }
+  .node .icon { font-size: 1.3rem; line-height: 1; }
+  .node .label {
+    font-size: 0.52rem;
+    font-weight: 600;
+    margin-top: 2px;
+    line-height: 1.2;
+    max-width: 72px;
+  }
+
+  /* Inner nodes */
+  .node-inner {
+    width: 70px; height: 70px;
+  }
+
+  /* Outer nodes */
+  .node-outer {
+    width: 80px; height: 80px;
+  }
+
+  /* COLOR CLASSES */
+  .c-blue {
+    background: radial-gradient(circle at 35% 35%, #1e88e5, #0d47a1);
+    border: 2px solid #42a5f5;
+    box-shadow: 0 0 18px rgba(66,165,245,0.4);
+    color: #e3f2fd;
+  }
+  .c-orange {
+    background: radial-gradient(circle at 35% 35%, #ef6c00, #bf360c);
+    border: 2px solid #ff9800;
+    box-shadow: 0 0 18px rgba(255,152,0,0.4);
+    color: #fff3e0;
+  }
+  .c-green {
+    background: radial-gradient(circle at 35% 35%, #2e7d32, #1b5e20);
+    border: 2px solid #66bb6a;
+    box-shadow: 0 0 18px rgba(102,187,106,0.4);
+    color: #e8f5e9;
+  }
+  .c-purple {
+    background: radial-gradient(circle at 35% 35%, #6a1b9a, #4a148c);
+    border: 2px solid #ce93d8;
+    box-shadow: 0 0 18px rgba(206,147,216,0.4);
+    color: #f3e5f5;
+  }
+  .c-teal {
+    background: radial-gradient(circle at 35% 35%, #00695c, #004d40);
+    border: 2px solid #4db6ac;
+    box-shadow: 0 0 18px rgba(77,182,172,0.4);
+    color: #e0f2f1;
+  }
+  .c-red {
+    background: radial-gradient(circle at 35% 35%, #c62828, #7f0000);
+    border: 2px solid #ef9a9a;
+    box-shadow: 0 0 18px rgba(239,154,154,0.4);
+    color: #ffebee;
+  }
+  .c-yellow {
+    background: radial-gradient(circle at 35% 35%, #f9a825, #e65100);
+    border: 2px solid #ffcc02;
+    box-shadow: 0 0 18px rgba(249,168,37,0.4);
+    color: #fff8e1;
+  }
+
+  /* PILLARS */
+  .pillars {
+    display: flex;
+    gap: 16px;
+    width: min(700px, 96vw);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .pillar {
+    flex: 1;
+    min-width: 260px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 16px;
+    padding: 18px 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: all 0.3s ease;
+    cursor: default;
+  }
+  .pillar:hover {
+    background: rgba(255,255,255,0.07);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .pillar h3 {
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pillar ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .pillar ul li {
+    font-size: 0.72rem;
+    color: #b0bec5;
+    padding-left: 14px;
+    position: relative;
+    line-height: 1.5;
+  }
+  .pillar ul li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: inherit;
+  }
+  .p-sociotec h3 { color: #42a5f5; }
+  .p-sociotec ul li::before { color: #42a5f5; }
+  .p-socioprod h3 { color: #ff9800; }
+  .p-socioprod ul li::before { color: #ff9800; }
+
+  /* INFO PANEL */
+  .info-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    backdrop-filter: blur(4px);
+  }
+  .info-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .info-card {
+    background: #111827;
+    border-radius: 20px;
+    padding: 28px;
+    max-width: 420px;
+    width: 90vw;
+    border: 1px solid rgba(255,255,255,0.15);
+    transform: scale(0.92);
+    transition: transform 0.25s ease;
+    position: relative;
+  }
+  .info-overlay.active .info-card { transform: scale(1); }
+  .info-card h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .info-card .subtitle {
+    font-size: 0.7rem;
+    color: #78909c;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+  .info-card .desc {
+    font-size: 0.82rem;
+    color: #cfd8dc;
+    line-height: 1.7;
+    margin-bottom: 14px;
+  }
+  .info-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+  .info-tag {
+    font-size: 0.65rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.08);
+    color: #b0bec5;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .close-btn {
+    position: absolute;
+    top: 16px; right: 18px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #fff;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .close-btn:hover { background: rgba(255,255,255,0.15); }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 16px;
+    font-size: 0.68rem;
+    color: #37474f;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    margin-top: 8px;
+  }
+  footer span { color: #546e7a; }
+
+  /* PULSE ANIMATION */
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(66,165,245,0.4); }
+    70% { box-shadow: 0 0 0 18px rgba(66,165,245,0); }
+    100% { box-shadow: 0 0 0 0 rgba(66,165,245,0); }
+  }
+  .center-node { animation: pulse-ring 2.5s infinite; }
+
+  @keyframes float {
+    0%, 100% { transform: translate(-50%,-50%) translateY(0); }
+    50% { transform: translate(-50%,-50%) translateY(-4px); }
+  }
+  .node-outer:nth-child(odd) { animation: float 4s ease-in-out infinite; }
+  .node-outer:nth-child(even) { animation: float 4s ease-in-out infinite 2s; }
+
+  /* SVG line animation */
+  .conn-line {
+    stroke-dasharray: 6 4;
+    stroke-dashoffset: 0;
+    animation: dash-flow 3s linear infinite;
+  }
+  @keyframes dash-flow {
+    to { stroke-dashoffset: -40; }
+  }
+
+  /* Responsive text scaling */
+  @media (max-width: 500px) {
+    .center-node { width: 85px; height: 85px; }
+    .center-node .icon { font-size: 1.4rem; }
+    .center-node .label { font-size: 0.5rem; }
+    .node-inner { width: 58px; height: 58px; }
+    .node-outer { width: 65px; height: 65px; }
+    .node .icon { font-size: 1rem; }
+    .node .label { font-size: 0.44rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏭 CONTEXTO EDUCATIVO — Enfoque Sociotécnico &amp; Socioproductivo</h1>
+  <p>Escuela Industrial N°2 · Pico Truncado, Santa Cruz · Tecnicatura Electromecánica</p>
+</header>
+
+<div class="legend-bar">
+  <div class="legend-item"><div class="legend-dot" style="background:#1e88e5"></div>Contexto Interno</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#ef6c00"></div>Empresas Petroleras</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#2e7d32"></div>Energía Renovable</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#6a1b9a"></div>Instituciones / Estado</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#00695c"></div>Servicios Industriales</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#c62828"></div>Gremios / Sindicatos</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f9a825"></div>Vínculos ETP</div>
+</div>
+
+<div class="main-wrap">
+  <div class="orbital-wrap" id="orbital">
+
+    <!-- Rings -->
+    <div class="ring ring-inner"></div>
+    <div class="ring ring-outer"></div>
+
+    <!-- SVG Connection Lines -->
+    <svg class="orbital-svg" id="connSvg" viewBox="0 0 700 700"></svg>
+
+    <!-- CENTER -->
+    <div class="center-node" onclick="showInfo('center')">
+      <div class="icon">🏭</div>
+      <div class="label">Escuela<br>Industrial N°2<br>Pico Truncado</div>
+    </div>
+
+    <!-- INNER RING: Contexto Interno -->
+    <div class="node node-inner c-blue" style="left:50%;top:27%" onclick="showInfo('org')">
+      <div class="icon">🏫</div>
+      <div class="label">Organización Escolar</div>
+    </div>
+    <div class="node node-inner c-blue" style="left:73%;top:50%" onclick="showInfo('infra')">
+      <div class="icon">🔧</div>
+      <div class="label">Talleres &amp; Infra.</div>
+    </div>
+    <div class="node node-inner c-blue" style="left:50%;top:73%" onclick="showInfo('students')">
+      <div class="icon">👩‍🔧</div>
+      <div class="label">Estudiantes</div>
+    </div>
+    <div class="node node-inner c-blue" style="left:27%;top:50%" onclick="showInfo('docentes')">
+      <div class="icon">👨‍🏫</div>
+      <div class="label">Docentes Técnicos</div>
+    </div>
+
+    <!-- OUTER RING: Contexto Externo -->
+    <div class="node node-outer c-orange" style="left:50%;top:8%" onclick="showInfo('ypf')">
+      <div class="icon">🛢️</div>
+      <div class="label">YPF S.A.</div>
+    </div>
+    <div class="node node-outer c-orange" style="left:79%;top:20%" onclick="showInfo('cgc')">
+      <div class="icon">⛽</div>
+      <div class="label">CGC</div>
+    </div>
+    <div class="node node-outer c-teal" style="left:93%;top:50%" onclick="showInfo('tgs')">
+      <div class="icon">🔩</div>
+      <div class="label">TGS Gasoducto</div>
+    </div>
+    <div class="node node-outer c-green" style="left:79%;top:80%" onclick="showInfo('eolico')">
+      <div class="icon">💨</div>
+      <div class="label">P. Eólico Jaramillo</div>
+    </div>
+    <div class="node node-outer c-teal" style="left:50%;top:92%" onclick="showInfo('flota')">
+      <div class="icon">🚚</div>
+      <div class="label">Talleres Flota</div>
+    </div>
+    <div class="node node-outer c-red" style="left:21%;top:80%" onclick="showInfo('gremios')">
+      <div class="icon">✊</div>
+      <div class="label">UPSRA / Gremios</div>
+    </div>
+    <div class="node node-outer c-purple" style="left:7%;top:50%" onclick="showInfo('estado')">
+      <div class="icon">🏛️</div>
+      <div class="label">INET / Ministerio</div>
+    </div>
+    <div class="node node-outer c-yellow" style="left:21%;top:20%" onclick="showInfo('camep')">
+      <div class="icon">🤝</div>
+      <div class="label">CAMEP / ADIMRA</div>
+    </div>
+
+  </div><!-- /orbital-wrap -->
+
+  <!-- PILLARS -->
+  <div class="pillars">
+    <div class="pillar p-sociotec">
+      <h3>⚙️ Enfoque Sociotécnico</h3>
+      <ul>
+        <li>Tecnología no es neutral: responde a relaciones sociales y económicas</li>
+        <li>Talleres como espacios de producción real de saberes técnicos</li>
+        <li>Integración teoría–práctica en entornos formativos ampliados</li>
+        <li>Incorporación de IA, automatización y sistemas SCADA</li>
+        <li>Formación crítica sobre el uso y apropiación tecnológica</li>
+        <li>Base normativa: Res. CFE 266/15 y Ley ETP N° 26.058</li>
+      </ul>
+    </div>
+    <div class="pillar p-socioprod">
+      <h3>🏗️ Enfoque Socioproductivo</h3>
+      <ul>
+        <li>Cuenca gasífera austral: demanda sostenida de técnicos electromecánicos</li>
+        <li>Gasoducto San Martín (TGS): mantenimiento de compresoras y control</li>
+        <li>Parque Eólico Jaramillo: transición energética, aerogeneradores</li>
+        <li>Talleres de flota: primer empleo real para egresados</li>
+        <li>Prácticas Profesionalizantes como puente escuela–empresa</li>
+        <li>Crédito Fiscal (Ley 22.317) y CETI 4.0 (Res. 2434/2021)</li>
+      </ul>
+    </div>
+  </div>
+
+</div><!-- /main-wrap -->
+
+<footer>
+  Pérez, Martín A. · Tecnicatura Electromecánica · <span>Contexto de Aprendizaje II · Mg. María Guadalupe Casim · 2026</span>
+</footer>
+
+<!-- INFO OVERLAY -->
+<div class="info-overlay" id="infoOverlay" onclick="closeInfo(event)">
+  <div class="info-card" id="infoCard">
+    <button class="close-btn" onclick="closeInfo(null, true)">✕</button>
+    <h2 id="infoIcon"></h2>
+    <div class="subtitle" id="infoSubtitle"></div>
+    <div class="desc" id="infoDesc"></div>
+    <div class="info-tags" id="infoTags"></div>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  center: {
+    icon: "🏭", title: "Escuela Industrial N°2", subtitle: "Pico Truncado, Santa Cruz",
+    desc: "Institución de Educación Técnico Profesional con más de dos décadas de trayectoria en la formación de técnicos electromecánicos. Cuenta con organización completa, edificio escolar y edificio-taller separados, ubicada en el casco urbano de Pico Truncado, en el corazón de la cuenca gasífera austral patagónica.",
+    tags: ["ETP", "Electromecánica", "Santa Cruz", "Nivel Medio Técnico", "Ley 26.058"]
+  },
+  org: {
+    icon: "🏫", title: "Organización Escolar", subtitle: "Contexto Interno — Estructura institucional",
+    desc: "Organización completa con personal directivo, docente y administrativo. Permite la gestión pedagógica integral y la articulación entre las áreas teóricas y los entornos de taller. La organización completa favorece la implementación de proyectos de vinculación socioproductiva.",
+    tags: ["Directivos", "Personal docente", "Administración", "Organización completa"]
+  },
+  infra: {
+    icon: "🔧", title: "Talleres e Infraestructura", subtitle: "Contexto Interno — Entornos formativos",
+    desc: "Edificio escolar y edificio-taller separados pero articulados pedagógicamente. Taller mecánico (tornería, soldadura, ajuste) y taller eléctrico (instalaciones, automatización, tableros). Esta infraestructura habilita las Prácticas Profesionalizantes y aproxima el proceso productivo al educativo.",
+    tags: ["Taller mecánico", "Taller eléctrico", "Soldadura", "Instalaciones", "Equipamiento CETI 4.0"]
+  },
+  students: {
+    icon: "👩‍🔧", title: "Estudiantes", subtitle: "Contexto Interno — Tres dimensiones",
+    desc: "Dimensión personal: motivación para insertarse en el sector energético regional. Dimensión familiar: mayoría con vínculos familiares al sector petrolero y gasífero. Dimensión académica: trayectorias orientadas a la habilitación técnica y las Prácticas Profesionalizantes en empresas del entorno.",
+    tags: ["Dimensión personal", "Dimensión familiar", "Dimensión académica", "Trayectorias técnicas"]
+  },
+  docentes: {
+    icon: "👨‍🏫", title: "Docentes Técnicos", subtitle: "Contexto Interno — Actualización permanente",
+    desc: "Plantel con formación técnica especializada en electromecánica. La vinculación con empresas locales (YPF, TGS, Parque Eólico) permite la actualización tecnológica continua, indispensable ante la transición energética. Se articulan con INTI y universidades según lineamientos del Crédito Fiscal (Ley 22.317).",
+    tags: ["Formación técnica", "Actualización INTI", "Res. 2434/2021", "CETI 4.0"]
+  },
+  ypf: {
+    icon: "🛢️", title: "YPF S.A.", subtitle: "Contexto Externo — Empresa operadora estatal",
+    desc: "Principal operadora de petróleo y gas de Argentina, con fuerte presencia en la cuenca austral de Santa Cruz. Es el mayor empleador de técnicos electromecánicos de la región. Sus operaciones de perforación, extracción y procesamiento demandan mantenimiento permanente de equipos, sistemas de bombeo, compresoras y automatización industrial.",
+    tags: ["Cuenca austral", "Petróleo y gas", "Empleo técnico", "Prácticas Profesionalizantes", "Santa Cruz"]
+  },
+  cgc: {
+    icon: "⛽", title: "CGC — Cía. Gral. de Combustibles", subtitle: "Contexto Externo — Gas no convencional",
+    desc: "Empresa privada con explotación activa de gas no convencional en Santa Cruz. Demanda técnicos especializados en mantenimiento de equipos de compresión, electricidad industrial y sistemas de control. Representa el mercado emergente de hidrocarburos no convencionales en la región patagónica.",
+    tags: ["Gas no convencional", "Electromecánica", "Compresión", "Santa Cruz", "Empleo técnico"]
+  },
+  tgs: {
+    icon: "🔩", title: "TGS — Gasoducto San Martín", subtitle: "Contexto Externo — Infraestructura energética nacional",
+    desc: "Transportadora de Gas del Sur opera el Gasoducto San Martín, que nace en la cuenca austral patagónica y llega hasta Bahía Blanca. Con una inversión histórica de USD 3.000 millones anunciada en 2026, sus estaciones de compresión requieren mantenimiento electromecánico de alta complejidad y continuidad operativa.",
+    tags: ["Gasoducto Pico Truncado–Bahía Blanca", "Compresoras", "Control SCADA", "Inversión 2026", "TGS"]
+  },
+  eolico: {
+    icon: "💨", title: "Parque Eólico Jaramillo", subtitle: "Contexto Externo — Energía renovable",
+    desc: "Parque eólico ubicado a 100 km de Pico Truncado, con 126 MW de potencia instalada (PCR, 2019). Representa la transición energética de la región. Sus aerogeneradores demandan técnicos electromecánicos capacitados en mantenimiento de turbinas, generadores, sistemas de transmisión y electrónica de potencia.",
+    tags: ["126 MW", "Aerogeneradores", "Transición energética", "Energías renovables", "PCR"]
+  },
+  flota: {
+    icon: "🚚", title: "Talleres de Mecánica de Flota", subtitle: "Contexto Externo — Servicios industriales locales",
+    desc: "Red de talleres locales que brindan mantenimiento a las flotas de vehículos, equipos pesados y maquinaria de las operadoras petroleras. Constituyen el primer nicho de inserción laboral real para el egresado técnico. Son también el espacio más accesible para Prácticas Profesionalizantes y pasantías.",
+    tags: ["Mantenimiento flota", "Primer empleo", "Prácticas Profesionalizantes", "Servicios petroleros"]
+  },
+  gremios: {
+    icon: "✊", title: "UPSRA / Sindicato Petroleros", subtitle: "Contexto Externo — Actor gremial clave",
+    desc: "La Unión del Personal Superior y Profesional de Empresas Aerocomerciales (UPSRA) y el Sindicato Unido de Petroleros e Hidrocarburíferos representan a trabajadores técnicos de la región. Son actores clave para articular acuerdos de Prácticas Profesionalizantes, promover la actualización tecnológica y defender las condiciones laborales del técnico egresado.",
+    tags: ["UPSRA", "Sindicato Petroleros", "Prácticas Profesionalizantes", "Derechos laborales"]
+  },
+  estado: {
+    icon: "🏛️", title: "INET / Ministerio de Educación", subtitle: "Contexto Externo — Políticas públicas",
+    desc: "El Instituto Nacional de Educación Tecnológica (INET) y el Ministerio de Educación de Santa Cruz son los organismos que regulan, financian y orientan la ETP. Instrumentos clave: Res. 2434/2021 (CETI 4.0), Crédito Fiscal Ley 22.317, Res. CFE 266/15, Ley ETP N° 26.058 y LEN N° 26.206.",
+    tags: ["INET", "CETI 4.0", "Crédito Fiscal", "Ley 26.058", "LEN 26.206", "Res. CFE 266/15"]
+  },
+  camep: {
+    icon: "🤝", title: "CAMEP / ADIMRA", subtitle: "Contexto Externo — Cámaras empresariales",
+    desc: "La Cámara Argentina de Empresas de Servicios Petroleros (CAMEP) y la Asociación de Industriales Metalúrgicos (ADIMRA) articulan la demanda sectorial de recursos humanos técnicos. Son interlocutores válidos para la actualización curricular de la ETP, la certificación de competencias y la articulación escuela-empresa a escala regional y nacional.",
+    tags: ["CAMEP", "ADIMRA", "Servicios petroleros", "Metalurgia", "Articulación escuela-empresa"]
+  }
+};
+
+function showInfo(key) {
+  const d = DATA[key];
+  if (!d) return;
+  document.getElementById('infoIcon').innerHTML = d.icon + ' ' + d.title;
+  document.getElementById('infoSubtitle').textContent = d.subtitle;
+  document.getElementById('infoDesc').textContent = d.desc;
+  const tagsEl = document.getElementById('infoTags');
+  tagsEl.innerHTML = d.tags.map(t => `<span class="info-tag">${t}</span>`).join('');
+  document.getElementById('infoOverlay').classList.add('active');
+}
+
+function closeInfo(e, force) {
+  if (force || (e && e.target === document.getElementById('infoOverlay'))) {
+    document.getElementById('infoOverlay').classList.remove('active');
+  }
+}
+
+// Draw SVG connection lines
+window.addEventListener('DOMContentLoaded', () => {
+  const wrap = document.getElementById('orbital');
+  const svg = document.getElementById('connSvg');
+  const W = wrap.offsetWidth;
+  const H = wrap.offsetHeight;
+  const cx = W / 2;
+  const cy = H / 2;
+
+  const innerNodes = wrap.querySelectorAll('.node-inner');
+  const outerNodes = wrap.querySelectorAll('.node-outer');
+
+  const colors_inner = ['rgba(66,165,245,0.35)','rgba(66,165,245,0.35)','rgba(66,165,245,0.35)','rgba(66,165,245,0.35)'];
+  const colors_outer = ['rgba(255,152,0,0.3)','rgba(255,152,0,0.3)','rgba(77,182,172,0.3)','rgba(102,187,106,0.3)','rgba(77,182,172,0.3)','rgba(239,154,154,0.3)','rgba(206,147,216,0.3)','rgba(249,168,37,0.3)'];
+
+  function drawLines(nodes, colorArr) {
+    nodes.forEach((n, i) => {
+      const r = n.getBoundingClientRect();
+      const wrapR = wrap.getBoundingClientRect();
+      const nx = r.left - wrapR.left + r.width / 2;
+      const ny = r.top - wrapR.top + r.height / 2;
+      const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1', cx);
+      line.setAttribute('y1', cy);
+      line.setAttribute('x2', nx);
+      line.setAttribute('y2', ny);
+      line.setAttribute('stroke', colorArr[i % colorArr.length]);
+      line.setAttribute('stroke-width', '1.5');
+      line.classList.add('conn-line');
+      svg.appendChild(line);
+    });
+  }
+
+  drawLines(innerNodes, colors_inner);
+  drawLines(outerNodes, colors_outer);
+});
+</script>
+</body>
+</html>
